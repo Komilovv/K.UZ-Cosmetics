@@ -1,0 +1,145 @@
+import { T } from "../libs/types/common";
+import {NextFunction, Request, Response} from "express";
+import { AdminRequest, LoginInput, MemberInput, MemberUpdateInput } from "../libs/types/member";
+import MemberService from "../service-models/Member.service";
+import { MemberType } from "../libs/enums/member.enum";
+import Errors, { HttpCode, Message } from "../libs/Errors";
+
+const shopController: T = {};
+const memberService = new MemberService();
+
+// Shop
+shopController.goHome = (req: Request, res: Response) => {
+    try{
+        console.log("goHome");
+        res.render("home");
+
+    } catch(err) {
+        console.log("Error, goHome:", err);
+        res.redirect("/admin");
+    }
+}
+
+shopController.getLogin = (req: Request, res: Response) => {
+    try {
+        console.log("getLogin")
+        res.render("login");
+    } catch(err) {
+        console.log("Error, getLogin:", err);
+        res.redirect("/admin");
+    }
+}
+
+shopController.getSignup = (req: Request, res: Response) => {
+    try {
+        console.log("getSignup")
+        res.render("signup");
+    } catch(err) {
+        console.log("Error, getSignup:", err);
+        res.redirect("/admin");
+    }
+}
+
+shopController.processSignup = async (req: AdminRequest, res: Response) => {
+    try {
+        console.log("processSignup")
+        const file = req.file;
+        if(!file) 
+            throw new Errors(HttpCode.BAD_REQUEST, Message.SOMETHING_WENT_WRONG);
+        
+        const newMember: MemberInput = req.body;
+        newMember.memberImage = file?.path.replace(/\\/g, "/");
+        console.log(newMember.memberType)
+        const result = await memberService.processSignup(newMember);
+        console.log(result);
+        req.session.member = JSON.parse(JSON.stringify(result));
+        req.session.save(() => {
+            res.redirect("/admin/product/all"); 
+        });
+
+    } catch(err) {
+        console.log("Error, processSignup:", err);
+        res.redirect("/admin"); // Change the err showing and direction
+    }
+}
+
+shopController.processLogin = async (req: AdminRequest, res: Response) => {
+    try {
+        console.log("processLogin")
+        const input: LoginInput = req.body;
+        const result = await memberService.processLogin(input);
+
+        req.session.member = JSON.parse(JSON.stringify(result));
+        req.session.save(() => {
+            res.redirect("/admin/product/all"); 
+        });
+
+    } catch(err) {
+        console.log("Error, processLogin:", err);
+        res.send(`<script> alert("${err}"); window.location.replace("/admin/login") </script>`);
+    }
+}
+
+shopController.logout = async (req: AdminRequest, res: Response) => {
+    try {
+        console.log("logout");
+        req.session.destroy(() => {
+            res.redirect("/admin");
+        })
+    } catch(err) {
+        console.log(err);
+        res.redirect("/admin");
+    }
+}
+
+shopController.checkAuthSession = async (req: AdminRequest, res: Response, next: NextFunction) => {
+    try {
+        console.log("checkAuthSession");
+        if (req.session?.member) {
+            req.member = req.session.member;
+            next();
+        } else {
+            res.send(`<script> alert("${Message.NOT_AUTHENTICATED}") </script>`);
+        }
+    } catch(err) {
+        console.log(err);
+        res.send(err);
+    }
+}
+
+// shopController.verifyShop = (req: AdminRequest, res: Response, next: NextFunction) => {
+//     if (req.session?.member) return next();
+//     res.send(`<script> alert("${Message.NOT_AUTHENTICATED}"); window.location.replace("/admin/login") </script>`);
+// };
+
+// User
+
+shopController.getUsers = async (req: Request, res: Response) => {
+    try {
+        console.log("getUsers");
+        const result = await memberService.getUsers();
+        res.render("users", {users: result});
+    } catch(err) {
+        console.log(err);
+        res.redirect("/admin");
+    }
+}
+
+shopController.updateUser = async (req: Request, res: Response) => {
+    try{
+        console.log("updateUser");
+        const input: MemberUpdateInput = req.body;
+        const result = await memberService.updateUser(input);
+        
+        res.status(HttpCode.OK).json({data: result});
+
+    } catch(err) {
+        console.log(err);
+        if(err instanceof Errors) {
+            res.status(err.code).json(err);
+        } else {
+            res.status(Errors.standard.code).json(Errors.standard);
+        }
+    }
+}
+export default shopController;

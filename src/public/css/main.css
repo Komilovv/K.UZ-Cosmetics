@@ -1,0 +1,40 @@
+html,
+body {
+  padding: 0;
+  margin: 0;
+  height: 100%;
+  width: 100%;
+  font-family: "Poppins", sans-serif;
+  font-weight: 300;
+  background: #f6ede8;
+}
+
+a.link-rose {
+  color: #a8665f;
+  text-decoration: underline;
+}
+
+/* Shared buttons */
+.btn-primary {
+  background: #a8665f;
+  border-color: #a8665f;
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+  background: #8a4f4a;
+  border-color: #8a4f4a;
+}
+
+.btn-danger {
+  background: #ffffff;
+  border-color: #b5524f;
+  color: #b5524f;
+}
+
+.btn-danger:hover,
+.btn-danger:focus {
+  background: #b5524f;
+  border-color: #b5524f;
+  color: #ffffff;
+}

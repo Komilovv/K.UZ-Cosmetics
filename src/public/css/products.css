@@ -1,0 +1,300 @@
+.products-container {
+  position: relative;
+  width: 100%;
+  height: auto;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: #f6ede8;
+}
+
+.products-container a {
+  text-decoration: none;
+}
+
+.products-container .navigation-menu {
+  position: relative;
+  z-index: 10000;
+  width: 100%;
+  background: #e0b7ac;
+  font-size: 14px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.products-container .navigation-menu .nav {
+  height: 56px;
+  align-items: center;
+}
+
+.products-container .nav-item a {
+  margin: 0 4px;
+  padding: 6px 16px;
+  border-radius: 4px;
+  color: #6b3f3b;
+}
+
+.products-container .nav-item a:hover {
+  background: #f0d9d2;
+}
+
+.products-container .nav-item a.active {
+  background: #f6ede8;
+  color: #8a4f4a;
+}
+
+.products-container .products-frame {
+  position: relative;
+  padding-bottom: 80px;
+  width: 100%;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.products-container .products-frame .board {
+  position: relative;
+  margin-top: 40px;
+  width: 100%;
+  max-width: 1320px;
+  padding: 0 16px;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.products-container .board .products-table {
+  position: relative;
+  width: 100%;
+  height: auto;
+  margin-top: 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow-x: auto;
+}
+
+.products-container .board .product-form {
+  position: relative;
+  margin-top: 20px;
+  width: 100%;
+  height: auto;
+  display: none;
+}
+
+.products-container .new-product-txt {
+  font-family: "Playfair Display", serif;
+  font-weight: 600;
+  font-size: 32px;
+  line-height: 36px;
+  color: #b0706b;
+}
+
+.products-container .table {
+  background: #ffffff;
+  color: #7a4a47;
+  font-size: 14px;
+  box-shadow: 0 6px 24px rgba(122, 74, 71, 0.1);
+}
+
+.products-container .table thead th,
+.products-container .table thead.thead-light th {
+  background: #f0d9d2;
+  color: #7a4a47;
+  border-color: #ecd3cb;
+  font-weight: 500;
+}
+
+.products-container .table td,
+.products-container .table-bordered td {
+  border-color: #f0e2dc;
+}
+
+.products-container .table-hover tbody tr:hover {
+  background: #fbf3ef;
+  color: #7a4a47;
+}
+
+.products-container .long-input {
+  position: relative;
+  margin-top: 25px;
+  width: 100%;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.products-container .long-input label,
+.products-container .half-input label,
+.products-container .img-frame label {
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 25px;
+  color: #7a4a47;
+}
+
+.products-container .long-input input,
+.products-container .half-input input,
+.products-container .long-input textarea,
+.products-container .long-input select {
+  position: relative;
+  margin-top: 8px;
+  width: 100%;
+  border: 1px solid #ecd3cb;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(122, 74, 71, 0.08);
+  border-radius: 10px;
+  font-weight: 300;
+  font-size: 14px;
+  line-height: 26px;
+  color: #7a4a47;
+}
+
+.products-container .long-input input:focus,
+.products-container .half-input input:focus,
+.products-container .long-input textarea:focus,
+.products-container .long-input select:focus {
+  outline: none;
+  border-color: #c8918a;
+}
+
+.products-container .long-input input,
+.products-container .half-input input {
+  padding-left: 20px;
+  height: 52px;
+}
+
+.products-container .long-input select {
+  padding: 0px 20px;
+  height: 52px;
+}
+
+.products-container .long-input textarea {
+  padding: 18px 20px;
+  height: 180px;
+}
+
+.products-container .product-form .half-input-frame {
+  position: relative;
+  margin-top: 25px;
+  width: 100%;
+  height: auto;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+}
+
+.products-container .half-input-frame .half-input {
+  position: relative;
+  width: 49%;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.products-container .img-frame {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.products-container .img-frame label {
+  margin-top: 30px;
+}
+
+.products-container .media-frame {
+  position: relative;
+  margin-top: 10px;
+  width: 100%;
+  height: 250px;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+}
+
+.products-container .media-frame .upload-img-box {
+  position: relative;
+  width: 19%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(122, 74, 71, 0.08);
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.products-container .media-frame .upload-img-box:hover {
+  transform: translateY(-3px);
+}
+
+.products-container .upload-img-box img {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.products-container .upload-img-box .file-input {
+  opacity: 0;
+  position: absolute;
+  left: 0px;
+  top: 0px;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+.products-container .operation-buttons {
+  margin-top: 24px;
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.products-container .spec-select {
+  position: relative;
+  padding: 0px 7px;
+  height: 27px;
+  background: #ffffff;
+  border: 1px solid #e0b7ac;
+  border-radius: 8px;
+  font-weight: 400;
+  font-size: 13px;
+  color: #7a4a47;
+}
+
+.products-container table td,
+.products-container table th {
+  text-align: center;
+  vertical-align: middle;
+}
+
+@media (max-width: 700px) {
+  .products-container .navigation-menu {
+    font-size: 12px;
+  }
+  .products-container .nav-item a {
+    padding: 6px 10px;
+  }
+  .products-container .half-input-frame {
+    flex-direction: column;
+  }
+  .products-container .half-input-frame .half-input {
+    width: 100%;
+    margin-bottom: 15px;
+  }
+  .products-container .media-frame {
+    height: 110px;
+  }
+}
