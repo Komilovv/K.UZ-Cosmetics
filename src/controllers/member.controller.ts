@@ -19,6 +19,7 @@ memberController.signup = async (req: Request, res: Response) => {
     try {
         console.log("signup")
         const input: MemberInput = req.body;
+        input.memberType = MemberType.USER;
         const result = await memberService.signup(input);
         const token = await authService.createToken(result);
 

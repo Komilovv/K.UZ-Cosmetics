@@ -21,30 +21,30 @@ routerAdmin.get("/check-me", shopController.checkAuthSession);
 
 routerAdmin.get(
     "/product/all", // API
-    shopController.checkAuthSession, // Auth
+    shopController.verifyShop, // Auth
     productController.getAllProducts
 );
 routerAdmin.post(
     "/product/create",
-    shopController.checkAuthSession, // Auth
+    shopController.verifyShop, // Auth
     makeUploader("products").array("productImages",6), // "productImages" is the field name of the file input in the form.
     productController.createNewProduct
 );
 routerAdmin.post(
     "/product/:id",
-    shopController.checkAuthSession, // Auth
+    shopController.verifyShop, // Auth
     productController.updateProduct
 );
 
 // User
 routerAdmin.get(
     "/user/all", 
-    shopController.checkAuthSession,
+    shopController.verifyShop,
     shopController.getUsers
 );
 routerAdmin.post(
     "/user/edit", 
-    shopController.checkAuthSession,
+    shopController.verifyShop,
     shopController.updateUser
 );
 
