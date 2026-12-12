@@ -5,23 +5,28 @@ import { Member } from "../libs/types/member";
 import { Order, OrderInquiry, OrderItemInput, OrderUpdateInput } from "../libs/types/order";
 import OrderSchema from "../schema-models/Order.schema";
 import OrderItemSchema from "../schema-models/OrderItem.schema";
+import ProductSchema from "../schema-models/Product.schema";
+import { ProductStatus } from "../libs/enums/product.enum";
 import { Types } from "mongoose";
 import MemberService from "./Member.service";
 class OrderService {
     private readonly orderSchema;
     private readonly orderItemSchema;
+    private readonly productSchema;
     private readonly memberService;
 
     constructor() {
         this.orderSchema = OrderSchema;
         this.orderItemSchema = OrderItemSchema;
+        this.productSchema = ProductSchema;
         this.memberService = new MemberService();
     }
 
     public async createOrder(member: Member, input: OrderItemInput[]):
      Promise<Order> {
         const memberId = shapeIntoMongooseObjectId(member._id);
-        const amount = input.reduce((accumulator: number, item: OrderItemInput) => {
+        const orderItems = await this.shapeOrderItems(input);
+        const amount = orderItems.reduce((accumulator: number, item: OrderItemInput) => {
             return accumulator + item.itemPrice * item.itemQuantity;
         }, 0);
         const delivery = amount<100 ? 5 : 0;
@@ -34,13 +39,36 @@ class OrderService {
             });
 
             const orderId = newOrder._id;
-            await this.recordOrderItem(orderId, input);
+            await this.recordOrderItem(orderId, orderItems);
 
             return newOrder;
         } catch(err) {
             console.log("Error in model: createOrder:", err);
             throw new Errors(HttpCode.BAD_REQUEST, Message.CREATE_FAILED);
         }
+    }
+
+    // Price is taken from the database, never from the client
+    private async shapeOrderItems(input: OrderItemInput[]): Promise<OrderItemInput[]> {
+        if (!Array.isArray(input) || !input.length)
+            throw new Errors(HttpCode.BAD_REQUEST, Message.CREATE_FAILED);
+
+        return await Promise.all(input.map(async (item: OrderItemInput) => {
+            if (!Number.isInteger(item.itemQuantity) || item.itemQuantity < 1)
+                throw new Errors(HttpCode.BAD_REQUEST, Message.CREATE_FAILED);
+
+            const productId = shapeIntoMongooseObjectId(item.productId);
+            const product = await this.productSchema
+                .findOne({ _id: productId, productStatus: ProductStatus.PROCESS })
+                .exec();
+            if (!product) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
+
+            return {
+                productId: productId,
+                itemQuantity: item.itemQuantity,
+                itemPrice: product.productPrice,
+            };
+        }));
     }
 
     private async recordOrderItem(
@@ -98,9 +126,18 @@ class OrderService {
             orderId = shapeIntoMongooseObjectId(input.orderId),
             orderStatus = input.orderStatus;
 
+        // PAUSE -> PROCESS -> FINISH, only a paused order can be deleted
+        const previousStatus: Partial<Record<OrderStatus, OrderStatus>> = {
+            [OrderStatus.PROCESS]: OrderStatus.PAUSE,
+            [OrderStatus.FINISH]: OrderStatus.PROCESS,
+            [OrderStatus.DELETE]: OrderStatus.PAUSE,
+        };
+        const from = previousStatus[orderStatus];
+        if (!from) throw new Errors(HttpCode.BAD_REQUEST, Message.UPDATE_FAILED);
+
         const result = await this.orderSchema
             .findOneAndUpdate(
-                {memberId: memberId, _id: orderId}, // filter
+                {memberId: memberId, _id: orderId, orderStatus: from}, // filter
                 {orderStatus: orderStatus}, // update
                 {new: true} // new one is returned
             ).exec();
