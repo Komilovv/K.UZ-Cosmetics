@@ -21,7 +21,7 @@ router.post("/member/logout",
 router.post(
     "/member/update",
     memberController.verifyAuth,
-    uploader("members").single("memberImage"),
+    uploader("member").single("memberImage"),
     memberController.updateMember
 );
 router.get("/member/top-users", memberController.getTopUsers);
