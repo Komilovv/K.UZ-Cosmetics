@@ -29,7 +29,7 @@ class OrderService {
         const amount = orderItems.reduce((accumulator: number, item: OrderItemInput) => {
             return accumulator + item.itemPrice * item.itemQuantity;
         }, 0);
-        const delivery = amount<100 ? 5 : 0;
+        const delivery = amount < 50000 ? 3000 : 0;
 
         try {
             const newOrder: Order = await this.orderSchema.create({
