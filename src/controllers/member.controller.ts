@@ -85,7 +85,8 @@ memberController.logout = (req: ExtendedRequest, res: Response) => {
 memberController.updateMember = async(req: ExtendedRequest, res: Response) => {
     try {
         console.log("updateMember");
-        const input: MemberUpdateInput = req.body;
+        const { memberNick, memberPhone, memberAddress, memberDesc } = req.body;
+        const input = { memberNick, memberPhone, memberAddress, memberDesc } as MemberUpdateInput;
         if (req.file) input.memberImage = req.file.path.replace(/\\/, "/");
         const result = await memberService.updateMember(req.member, input);
 
