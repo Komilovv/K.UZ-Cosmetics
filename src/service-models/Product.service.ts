@@ -19,7 +19,7 @@ class ProductService {
 
     // SPA
     public async getProducts(inquiry: ProductInquiry): Promise<Product[]> {
-        const match: T = {productStatus: ProductStatus.PROCESS};
+        const match: T = {productStatus: ProductStatus.ACTIVE};
         
         if (inquiry.productCategory) {
             match.productCategory = inquiry.productCategory;
@@ -51,7 +51,7 @@ class ProductService {
             const productId = shapeIntoMongooseObjectId(id);
 
             let result = await this.productSchema
-              .findOne({_id: productId, productStatus: ProductStatus.PROCESS})
+              .findOne({_id: productId, productStatus: ProductStatus.ACTIVE})
               .exec();
 
             if (!result) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);

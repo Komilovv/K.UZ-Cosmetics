@@ -59,7 +59,7 @@ class OrderService {
 
             const productId = shapeIntoMongooseObjectId(item.productId);
             const product = await this.productSchema
-                .findOne({ _id: productId, productStatus: ProductStatus.PROCESS })
+                .findOne({ _id: productId, productStatus: ProductStatus.ACTIVE })
                 .exec();
             if (!product) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
 
@@ -121,6 +121,30 @@ class OrderService {
         return result;
     }
 
+        // Takes stock when an order is paid; gives it back if any item is short
+    private async takeStock(orderId: Types.ObjectId): Promise<void> {
+        const items = await this.orderItemSchema.find({ orderId: orderId }).exec();
+        const taken: typeof items = [];
+
+        for (const item of items) {
+            const updated = await this.productSchema
+                .findOneAndUpdate(
+                    { _id: item.productId, productLeftCount: { $gte: item.itemQuantity } },
+                    { $inc: { productLeftCount: -item.itemQuantity } }
+                ).exec();
+
+            if (!updated) {
+                for (const done of taken) {
+                    await this.productSchema
+                        .updateOne({ _id: done.productId }, { $inc: { productLeftCount: done.itemQuantity } })
+                        .exec();
+                }
+                throw new Errors(HttpCode.BAD_REQUEST, Message.UPDATE_FAILED);
+            }
+            taken.push(item);
+        }
+    }
+
     public async updateOrder(member: Member, input: OrderUpdateInput): Promise<Order> {
         const memberId = shapeIntoMongooseObjectId(member._id),
             orderId = shapeIntoMongooseObjectId(input.orderId),
@@ -135,14 +159,20 @@ class OrderService {
         const from = previousStatus[orderStatus];
         if (!from) throw new Errors(HttpCode.BAD_REQUEST, Message.UPDATE_FAILED);
 
+        const order = await this.orderSchema
+            .findOne({ memberId: memberId, _id: orderId, orderStatus: from })
+            .exec();
+        if (!order) throw new Errors(HttpCode.NOT_MODIFIED, Message.UPDATE_FAILED);
+
+        if (orderStatus === OrderStatus.PROCESS) await this.takeStock(orderId);
+
         const result = await this.orderSchema
             .findOneAndUpdate(
-                {memberId: memberId, _id: orderId, orderStatus: from}, // filter
-                {orderStatus: orderStatus}, // update
-                {new: true} // new one is returned
+                { memberId: memberId, _id: orderId, orderStatus: from },
+                { orderStatus: orderStatus },
+                { new: true }
             ).exec();
-        
-        if(!result) throw new Errors(HttpCode.NOT_MODIFIED, Message.UPDATE_FAILED);
+        if (!result) throw new Errors(HttpCode.NOT_MODIFIED, Message.UPDATE_FAILED);
 
         if(orderStatus === OrderStatus.PROCESS) {
             await this.memberService.addUserPoint(member, 1)
