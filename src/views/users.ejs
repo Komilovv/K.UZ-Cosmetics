@@ -3,73 +3,62 @@
 <link rel="stylesheet" type="text/css" href="/css/users.css" />
 
 <body>
-  <div class="users-container">
-    <% if(!locals.member) { %>
-    <div class="navigation-menu">
-      <ul class="nav justify-content-center">
-        <li class="nav-item" style="cursor: pointer">
-          <a class="nav-link" href="/admin">Home</a>
-        </li>
-        <li class="nav-item" style="cursor: pointer">
-          <a class="nav-link" href="/admin/signup">Signup</a>
-        </li>
-        <li class="nav-item" style="cursor: pointer">
-          <a class="nav-link" href="/admin/login">Login</a>
-        </li>
-      </ul>
-    </div>
+  <div class="admin-page users-container">
+    <%- include('includes/nav', { active: 'users' }) %>
 
-    <div class="users-frame">
-      <div class="board">
-        <div class="please-login">Please login first!</div>
+    <main class="admin-main">
+      <% if(!locals.member) { %>
+      <div class="card-soft empty-state please-login">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+        <p>Please login first to see users.</p>
+        <a class="btn-pill btn-green" href="/admin/login">Login</a>
       </div>
-    </div>
+      <% } else { %>
+      <div class="page-head">
+        <div class="titles">
+          <span class="eyebrow">Customers</span>
+          <h1 class="page-title">All users</h1>
+        </div>
+      </div>
 
-    <% } else { %>
-    <div class="navigation-menu">
-      <ul class="nav justify-content-center">
-        <li class="nav-item" style="cursor: pointer">
-          <a class="nav-link " href="/admin">Home</a>
-        </li>
-        <li class="nav-item" style="cursor: pointer">
-          <a class="nav-link " href="/admin/product/all">Products</a>
-        </li>
-        <li class="nav-item" style="cursor: pointer">
-          <a class="nav-link active" href="/admin/user/all">Users</a>
-        </li>
-        <li
-          class="nav-item"
-          style="cursor: pointer"
-          onclick="return confirm('Do you want to logout?')"
-        >
-          <a class="nav-link" href="/admin/logout">Logout</a>
-        </li>
-      </ul>
-    </div>
-
-    <div class="users-frame">
-      <div class="board">
-        <div class="user-table">
-          <span class="header-name" style="margin-bottom: 30px"
-            >All Users List</span
-          >
-          <table class="table table-hover table-sm">
-            <thead class="thead-light">
-              <tr class="thead-light">
-                <th scope="col">No</th>
-                <th scope="col">Name</th>
-                <th scope="col">Phone</th>
-                <th scope="col">Status</th>
+      <div class="users-layout">
+        <div class="card-soft table-card user-table">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th scope="col" style="width: 10%">No</th>
+                <th scope="col" style="width: 42%">Name</th>
+                <th scope="col" style="width: 28%">Phone</th>
+                <th scope="col" style="width: 20%">Status</th>
               </tr>
             </thead>
-            <tbody style="background: white">
+            <tbody>
+              <% if (!users.length) { %>
+              <tr>
+                <td colspan="4"><div class="empty-state">No users yet.</div></td>
+              </tr>
+              <% } %>
+
               <% users.map((value, index) => { %>
               <tr>
-                <td><%= index + 1 %></td>
-                <td><%= value.memberNick %></td>
-                <td><%= value.memberPhone %></td>
-                <td style="width: 13%">
-                  <select class="spec-select member-status" id="<%= value._id %>">
+                <td class="cell-muted"><%= index + 1 %></td>
+                <td>
+                  <div class="user-cell">
+                    <% if (value.memberImage) { %>
+                    <img class="user-avatar" src="/<%= value.memberImage %>" alt="" />
+                    <% } else { %>
+                    <span class="user-avatar user-avatar-empty"><%= value.memberNick.charAt(0).toUpperCase() %></span>
+                    <% } %>
+                    <span class="user-name"><%= value.memberNick %></span>
+                  </div>
+                </td>
+                <td class="cell-soft"><%= value.memberPhone %></td>
+                <td>
+                  <select
+                    class="status-pill is-<%= value.memberStatus.toLowerCase() %> member-status"
+                    id="<%= value._id %>"
+                    aria-label="Status of <%= value.memberNick %>"
+                  >
                     <option value="ACTIVE" <%= value.memberStatus === "ACTIVE" ? "selected" : "" %>>ACTIVE</option>
                     <option value="BLOCK" <%= value.memberStatus === "BLOCK" ? "selected" : "" %>>BLOCK</option>
                     <option value="DELETE" <%= value.memberStatus === "DELETE" ? "selected" : "" %>>DELETE</option>
@@ -80,9 +69,16 @@
             </tbody>
           </table>
         </div>
+
+        <aside class="panel-mint status-guide">
+          <span class="eyebrow">Status guide</span>
+          <div class="guide-row"><span>Active</span><span class="guide-active">Can log in and order</span></div>
+          <div class="guide-row"><span>Block</span><span class="guide-block">Login disabled</span></div>
+          <div class="guide-row"><span>Delete</span><span class="guide-delete">Removed</span></div>
+        </aside>
       </div>
-    </div>
-    <% } %>
+      <% } %>
+    </main>
   </div>
 
   <script type="text/javascript" src="/js/users.js"></script>

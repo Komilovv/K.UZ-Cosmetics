@@ -1,152 +1,96 @@
-.users-container {
-  position: relative;
-  width: 100%;
-  height: auto;
-  min-height: 100vh;
+.users-container .users-layout {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  background: #f6ede8;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 24px;
 }
 
-.users-container a {
-  text-decoration: none;
+.users-container .user-table {
+  flex: 999 1 560px;
+  min-width: 0;
 }
 
-.users-container .navigation-menu {
-  position: relative;
-  z-index: 10000;
-  width: 100%;
-  background: #e0b7ac;
-  font-size: 14px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+.users-container .admin-table {
+  min-width: 520px;
 }
 
-.users-container .navigation-menu .nav {
-  height: 56px;
-  align-items: center;
-}
-
-.users-container .nav-item a {
-  margin: 0 4px;
-  padding: 6px 16px;
-  border-radius: 4px;
-  color: #6b3f3b;
-}
-
-.users-container .nav-item a:hover {
-  background: #f0d9d2;
-}
-
-.users-container .nav-item a.active {
-  background: #f6ede8;
-  color: #8a4f4a;
-}
-
-.users-container .users-frame {
-  position: relative;
-  padding-bottom: 80px;
-  width: 100%;
-  height: auto;
+.users-container .user-cell {
   display: flex;
-  flex-direction: column;
   align-items: center;
+  gap: 12px;
 }
 
-.users-container .users-frame .board {
-  position: relative;
-  margin-top: 40px;
-  width: 100%;
-  max-width: 1320px;
-  padding: 0 16px;
-  height: auto;
+.users-container .user-avatar {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 1px var(--mint-border);
+  object-fit: cover;
+  background: var(--mint);
+}
+
+.users-container .user-avatar-empty {
   display: flex;
-  flex-direction: column;
   align-items: center;
-}
-
-.users-container .board .user-table {
-  position: relative;
-  width: 85%;
-  height: auto;
-  margin-top: 30px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  overflow-x: auto;
-}
-
-.users-container .please-login {
-  margin-top: 60px;
-  font-family: "Playfair Display", serif;
-  font-size: 36px;
-  color: #b0706b;
-}
-
-.users-container .header-name {
-  font-family: "Playfair Display", serif;
-  font-weight: 600;
-  font-size: 32px;
-  line-height: 36px;
-  color: #b0706b;
-}
-
-.users-container .table {
-  background: #ffffff;
-  color: #7a4a47;
-  font-size: 14px;
-  box-shadow: 0 6px 24px rgba(122, 74, 71, 0.1);
-}
-
-.users-container .table thead th,
-.users-container .table thead.thead-light th {
-  background: #f0d9d2;
-  color: #7a4a47;
-  border-color: #ecd3cb;
+  justify-content: center;
+  color: var(--green-dark);
+  font-size: 13px;
   font-weight: 500;
 }
 
-.users-container .table td {
-  border-color: #f0e2dc;
+.users-container .user-name {
+  font-weight: 500;
 }
 
-.users-container .table-hover tbody tr:hover {
-  background: #fbf3ef;
-  color: #7a4a47;
+/* Status guide side panel */
+.users-container .status-guide {
+  flex: 1 1 300px;
+  max-width: 320px;
+  padding: 22px 24px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 24px;
 }
 
-.users-container select:focus {
-  min-width: 90%;
-  width: auto;
+.users-container .status-guide .eyebrow {
+  padding-bottom: 12px;
 }
 
-.users-container .spec-select {
-  position: relative;
-  padding: 0px 7px;
-  height: 27px;
-  background: #ffffff;
-  border: 1px solid #e0b7ac;
-  border-radius: 8px;
-  font-weight: 400;
-  font-size: 13px;
-  color: #7a4a47;
+.users-container .guide-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--mint-border);
+  font-size: 14px;
+  color: var(--muted);
 }
 
-.users-container table td,
-.users-container table th {
-  text-align: center;
-  vertical-align: middle;
+.users-container .guide-active {
+  color: var(--green-dark);
 }
 
-@media (max-width: 700px) {
-  .users-container .board .user-table {
-    width: 100%;
-  }
-  .users-container .navigation-menu {
-    font-size: 12px;
-  }
-  .users-container .nav-item a {
-    padding: 6px 10px;
+.users-container .guide-block {
+  color: var(--warning);
+}
+
+.users-container .guide-delete {
+  color: var(--rose);
+}
+
+/* Logged-out message */
+.users-container .please-login p {
+  margin: 0;
+  font-size: 15px;
+}
+
+@media (max-width: 900px) {
+  .users-container .status-guide {
+    position: static;
+    max-width: none;
   }
 }

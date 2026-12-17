@@ -1,0 +1,30 @@
+<% const activePage = locals.active || ""; %>
+<header class="admin-nav">
+  <nav class="admin-nav-inner">
+    <a class="brand-logo" href="/admin">
+      <span class="brand-mark">K</span>
+      K.UZ <span class="brand-tag">ADMIN</span>
+    </a>
+
+    <div class="nav-links">
+      <a class="<%= activePage === 'home' ? 'active' : '' %>" href="/admin">Home</a>
+      <% if (locals.member) { %>
+      <a class="<%= activePage === 'products' ? 'active' : '' %>" href="/admin/product/all">Products</a>
+      <a class="<%= activePage === 'users' ? 'active' : '' %>" href="/admin/user/all">Users</a>
+      <% } else { %>
+      <a class="<%= activePage === 'signup' ? 'active' : '' %>" href="/admin/signup">Signup</a>
+      <% } %>
+    </div>
+
+    <% if (locals.member) { %>
+    <a
+      class="btn-pill btn-outline"
+      href="/admin/logout"
+      onclick="return confirm('Do you want to logout?')"
+      >Logout</a
+    >
+    <% } else { %>
+    <a class="btn-pill btn-green" href="/admin/login">Login</a>
+    <% } %>
+  </nav>
+</header>

@@ -3,43 +3,51 @@
 <link rel="stylesheet" type="text/css" href="/css/login.css" />
 
 <body>
-  <form class="login-container" action="/admin/login" method="POST">
-    <div class="login-frame">
-      <div class="login-top">
-        <span>Enter</span>
-        <div>Go back <a href="/admin" class="link-rose">Home</a></div>
+  <div class="auth-page">
+    <form class="auth-card card-soft login-container" action="/admin/login" method="POST">
+      <a class="brand-logo" href="/admin">
+        <span class="brand-mark">K</span>
+        K.UZ <span class="brand-tag">ADMIN</span>
+      </a>
+
+      <div class="auth-head">
+        <span class="eyebrow">Welcome back</span>
+        <h1>Login</h1>
         <p>
-          Not registered yet?
-          <a href="/admin/signup" class="link-rose">Signup</a>
+          Not registered yet? <a href="/admin/signup" class="link-rose">Signup</a>
+          · <a href="/admin" class="link-rose">Back home</a>
         </p>
       </div>
-      <div class="login-input-frame">
-        <div class="login-input-container">
-          <label>Shop name *</label>
-          <input
-            type="text"
-            name="memberNick"
-            class="member-nick"
-            placeholder="Username"
-            value=""
-            required
-          />
-        </div>
-        <div class="login-input-container">
-          <label>Password *</label>
-          <input
-            type="password"
-            name="memberPassword"
-            class="member-password"
-            placeholder="Password"
-            value=""
-            required
-          />
-        </div>
-      </div>
-      <button class="login-btn btn" name="login" type="submit">Login</button>
-    </div>
-  </form>
+
+      <label class="field">
+        Shop name *
+        <input
+          type="text"
+          name="memberNick"
+          class="input-soft member-nick"
+          placeholder="Username"
+          value=""
+          required
+        />
+      </label>
+
+      <label class="field">
+        Password *
+        <input
+          type="password"
+          name="memberPassword"
+          class="input-soft member-password"
+          placeholder="Password"
+          value=""
+          required
+        />
+      </label>
+
+      <button class="btn-pill btn-green btn-block login-btn" name="login" type="submit">
+        Login
+      </button>
+    </form>
+  </div>
 </body>
 
 <%- include('includes/footer') %>
