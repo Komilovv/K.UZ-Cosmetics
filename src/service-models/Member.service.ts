@@ -1,4 +1,4 @@
-import { shapeIntoMongooseObjectId } from "../libs/config";
+import { isFilledString, shapeIntoMongooseObjectId } from "../libs/config";
 import { MemberStatus, MemberType } from "../libs/enums/member.enum";
 import Errors, { HttpCode, Message } from "../libs/Errors";
 import { LoginInput, Member, MemberInput, MemberUpdateInput } from "../libs/types/member";
@@ -14,6 +14,7 @@ class MemberService {
     // SPA
 
     public async signup(input: MemberInput): Promise<Member> {
+        this.checkSignupInput(input);
         const salt = await bcrypt.genSalt();
         input.memberPassword = await bcrypt.hash(input.memberPassword, salt);
 
@@ -28,6 +29,7 @@ class MemberService {
     } 
 
     public async login(input: LoginInput): Promise<Member> {
+        this.checkLoginInput(input);
         const member = await this.memberSchema
             .findOne(
                 {
@@ -110,6 +112,7 @@ class MemberService {
 
 // SSR
     public async processSignup (input: MemberInput): Promise<Member> {
+        this.checkSignupInput(input);
         const exist = await this.memberSchema
             .findOne({memberType: MemberType.SHOP})
             .exec();
@@ -131,6 +134,7 @@ class MemberService {
     }
 
     public async processLogin (input: LoginInput): Promise<Member> {
+        this.checkLoginInput(input);
         const member = await this.memberSchema
             .findOne(
                 {memberNick: input.memberNick},
@@ -169,6 +173,21 @@ class MemberService {
         if(!result) throw new Errors(HttpCode.NOT_MODIFIED, Message.UPDATE_FAILED);
 
         return result;
+    }
+
+    // Input checks: these fields must be non-empty strings
+    private checkLoginInput(input: LoginInput): void {
+        if (!isFilledString(input.memberNick) || !isFilledString(input.memberPassword))
+            throw new Errors(HttpCode.BAD_REQUEST, Message.WRONG_INPUT);
+    }
+
+    private checkSignupInput(input: MemberInput): void {
+        if (
+            !isFilledString(input.memberNick) ||
+            !isFilledString(input.memberPhone) ||
+            !isFilledString(input.memberPassword)
+        )
+            throw new Errors(HttpCode.BAD_REQUEST, Message.WRONG_INPUT);
     }
 }
 

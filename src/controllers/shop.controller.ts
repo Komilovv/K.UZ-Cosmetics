@@ -62,7 +62,9 @@ shopController.processSignup = async (req: AdminRequest, res: Response) => {
 
     } catch(err) {
         console.log("Error, processSignup:", err);
-        res.redirect("/admin"); // Change the err showing and direction
+        const code = err instanceof Errors ? err.code : Errors.standard.code;
+        const message = err instanceof Errors ? err.message : Message.SOMETHING_WENT_WRONG;
+        res.status(code).render("signup", { message: message });
     }
 }
 
