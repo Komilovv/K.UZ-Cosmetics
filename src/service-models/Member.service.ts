@@ -181,8 +181,12 @@ class MemberService {
 
     public async updateUser(input: MemberUpdateInput): Promise<Member> {
         input._id = shapeIntoMongooseObjectId(input._id);
+        // Allow-list: the admin may change only the status
+        const update: T = {};
+        if (input.memberStatus !== undefined) update.memberStatus = input.memberStatus;
+
         const result = await this.memberSchema
-            .findByIdAndUpdate({_id: input._id}, input, {new: true})
+            .findByIdAndUpdate({_id: input._id}, update, {new: true, runValidators: true})
             .exec();
         
         if(!result) throw new Errors(HttpCode.NOT_MODIFIED, Message.UPDATE_FAILED);

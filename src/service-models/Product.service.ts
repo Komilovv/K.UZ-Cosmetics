@@ -106,7 +106,23 @@ class ProductService {
 
     public async updateChosenProduct(id: string | string[], input: ProductUpdateInput): Promise<Product> {
         id = shapeIntoMongooseObjectId(id);
-        const result = await this.productSchema.findByIdAndUpdate({ _id: id }, input, { new: true }).exec();
+        // Allow-list: views, images and other fields cannot be set here
+        const allowed = [
+            "productStatus",
+            "productCategory",
+            "productName",
+            "productPrice",
+            "productLeftCount",
+            "productDesc",
+        ] as const;
+        const update: T = {};
+        for (const key of allowed) {
+            if (input[key] !== undefined) update[key] = input[key];
+        }
+
+        const result = await this.productSchema
+            .findByIdAndUpdate({ _id: id }, update, { new: true, runValidators: true })
+            .exec();
         if (!result) {
             throw new Errors(HttpCode.NOT_MODIFIED, Message.UPDATE_FAILED);
         }
