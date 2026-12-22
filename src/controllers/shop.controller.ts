@@ -47,7 +47,9 @@ shopController.processSignup = async (req: AdminRequest, res: Response) => {
         if(!file) 
             throw new Errors(HttpCode.BAD_REQUEST, Message.SOMETHING_WENT_WRONG);
         
-        const newMember: MemberInput = req.body;
+        // Copy only allowed fields: clients must not set points, status or type
+        const { memberNick, memberPhone, memberPassword } = req.body;
+        const newMember: MemberInput = { memberNick, memberPhone, memberPassword };
         newMember.memberType = MemberType.SHOP;
         newMember.memberImage = file?.path.replace(/\\/g, "/");
         console.log(newMember.memberType)

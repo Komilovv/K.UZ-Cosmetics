@@ -18,7 +18,9 @@ const memberController: T = {};
 memberController.signup = async (req: Request, res: Response) => {
     try {
         console.log("signup")
-        const input: MemberInput = req.body;
+        // Copy only allowed fields: clients must not set points, status or type
+        const { memberNick, memberPhone, memberPassword, memberAddress, memberDesc } = req.body;
+        const input: MemberInput = { memberNick, memberPhone, memberPassword, memberAddress, memberDesc };
         input.memberType = MemberType.USER;
         const result = await memberService.signup(input);
         const token = await authService.createToken(result);
