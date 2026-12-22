@@ -25,7 +25,9 @@ class ProductService {
             match.productCategory = inquiry.productCategory;
         }
         if (inquiry.search) {
-            match.productName = { $regex: new RegExp(inquiry.search, "i")};
+            // Max 100 characters, and regex characters are matched literally
+            const search = inquiry.search.slice(0, 100).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            match.productName = { $regex: new RegExp(search, "i")};
         }
 
         const sort: T = 
