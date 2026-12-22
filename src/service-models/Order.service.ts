@@ -139,7 +139,7 @@ class OrderService {
                         .updateOne({ _id: done.productId }, { $inc: { productLeftCount: done.itemQuantity } })
                         .exec();
                 }
-                throw new Errors(HttpCode.BAD_REQUEST, Message.UPDATE_FAILED);
+                throw new Errors(HttpCode.BAD_REQUEST, Message.NOT_ENOUGH_STOCK);
             }
             taken.push(item);
         }
@@ -159,22 +159,31 @@ class OrderService {
         const from = previousStatus[orderStatus];
         if (!from) throw new Errors(HttpCode.BAD_REQUEST, Message.UPDATE_FAILED);
 
-        const order = await this.orderSchema
-            .findOne({ memberId: memberId, _id: orderId, orderStatus: from })
-            .exec();
-        if (!order) throw new Errors(HttpCode.NOT_MODIFIED, Message.UPDATE_FAILED);
-
-        if (orderStatus === OrderStatus.PROCESS) await this.takeStock(orderId);
-
+        // One atomic step that includes the old status:
+        // if two requests come at once, only one of them gets the order
         const result = await this.orderSchema
             .findOneAndUpdate(
                 { memberId: memberId, _id: orderId, orderStatus: from },
                 { orderStatus: orderStatus },
                 { new: true }
             ).exec();
-        if (!result) throw new Errors(HttpCode.NOT_MODIFIED, Message.UPDATE_FAILED);
+        if (!result) throw new Errors(HttpCode.BAD_REQUEST, Message.UPDATE_FAILED);
 
         if(orderStatus === OrderStatus.PROCESS) {
+            // Only the request that won the status change takes stock
+            try {
+                await this.takeStock(orderId);
+            } catch (err) {
+                // Stock is short: put the order back to PAUSE
+                await this.orderSchema
+                    .updateOne(
+                        { _id: orderId, orderStatus: OrderStatus.PROCESS },
+                        { orderStatus: OrderStatus.PAUSE }
+                    ).exec();
+                throw err instanceof Errors
+                    ? err
+                    : new Errors(HttpCode.BAD_REQUEST, Message.NOT_ENOUGH_STOCK);
+            }
             await this.memberService.addUserPoint(member, 1)
         }
 
