@@ -21,6 +21,10 @@ export enum Message {
   NO_MEMBER_NICK = "No member with that member nick",
   WRONG_PASSWORD = "Wrong password!",
   NOT_AUTHENTICATED = "You are not authenticated, pls login first.",
+
+  WRONG_FILE_TYPE = "Only .jpg, .jpeg or .png images are allowed!",
+  FILE_TOO_LARGE = "Each image must be 5 MB or smaller!",
+  UPLOAD_FAILED = "Image upload failed!",
  }
 
 class Errors extends Error {

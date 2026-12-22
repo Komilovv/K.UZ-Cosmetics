@@ -1,6 +1,6 @@
 import express from "express";
 import shopController from "./controllers/shop.controller";
-import makeUploader from "./libs/utils/uploader";
+import makeUploader, { adminUploadError } from "./libs/utils/uploader";
 import productController from "./controllers/product.controller";
 
 const routerAdmin = express.Router();
@@ -47,5 +47,8 @@ routerAdmin.post(
     shopController.verifyShop,
     shopController.updateUser
 );
+
+// Rejected uploads -> readable message
+routerAdmin.use(adminUploadError);
 
 export default routerAdmin;

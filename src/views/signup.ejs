@@ -19,6 +19,10 @@
         </p>
       </div>
 
+      <% if (locals.message) { %>
+      <p class="auth-message"><%= message %></p>
+      <% } %>
+
       <div class="signup-grid">
         <label class="field">
           Shop name *

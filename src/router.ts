@@ -1,6 +1,6 @@
  import express from "express";
 import memberController from "./controllers/member.controller";
-import uploader from "./libs/utils/uploader";
+import uploader, { apiUploadError } from "./libs/utils/uploader";
 import productController from "./controllers/product.controller";
 import orderController from "./controllers/order.controller";
 const router = express.Router();
@@ -50,4 +50,8 @@ router.post(
     memberController.verifyAuth,
     orderController.updateOrder
 );
+
+// Rejected uploads -> 400
+router.use(apiUploadError);
+
 export default router;      

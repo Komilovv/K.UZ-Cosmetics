@@ -451,6 +451,16 @@ textarea.input-soft {
   margin-top: 6px;
 }
 
+/* Server error message on auth pages */
+.auth-message {
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--rose-light);
+  border-radius: 12px;
+  font-size: 14px;
+  color: var(--rose);
+}
+
 @media (max-width: 700px) {
   .admin-nav .admin-nav-inner {
     gap: 12px 20px;
