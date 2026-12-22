@@ -8,13 +8,12 @@ import cookieParser from "cookie-parser";
 import { MORGAN_FORMAT } from "./libs/config";
 
 import session from "express-session";
-import ConnectMongoDBSession from "connect-mongodb-session";
+import MongoStore from "connect-mongo";
 import { T } from "./libs/types/common";
 
-const MongoDBStore = ConnectMongoDBSession(session);
-const store = new MongoDBStore({
-    uri: String(process.env.MONGO_URL),
-    collection: "sessions"
+const store = MongoStore.create({
+    mongoUrl: String(process.env.MONGO_URL),
+    collectionName: "sessions"
 });
 store.on("error", (err) => console.log("SESSION STORE ERROR:", err)); // Just for errors
 
