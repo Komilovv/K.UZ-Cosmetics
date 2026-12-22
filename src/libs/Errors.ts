@@ -22,6 +22,8 @@ export enum Message {
   WRONG_PASSWORD = "Wrong password!",
   NOT_AUTHENTICATED = "You are not authenticated, pls login first.",
   WRONG_INPUT = "Please fill in all required fields correctly!",
+  SIGNUP_DISABLED = "Shop signup is disabled on this server!",
+  WRONG_SIGNUP_CODE = "Wrong admin signup code!",
 
   WRONG_FILE_TYPE = "Only .jpg, .jpeg or .png images are allowed!",
   FILE_TOO_LARGE = "Each image must be 5 MB or smaller!",

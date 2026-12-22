@@ -4,9 +4,18 @@ import { AdminRequest, LoginInput, MemberInput, MemberUpdateInput } from "../lib
 import MemberService from "../service-models/Member.service";
 import { MemberType } from "../libs/enums/member.enum";
 import Errors, { HttpCode, Message } from "../libs/Errors";
+import crypto from "crypto";
 
 const shopController: T = {};
 const memberService = new MemberService();
+
+// Constant-time compare, so the code cannot be guessed by timing
+const isSameSecret = (input: any, secret: string): boolean => {
+    if (typeof input !== "string") return false;
+    const a = crypto.createHash("sha256").update(input).digest();
+    const b = crypto.createHash("sha256").update(secret).digest();
+    return crypto.timingSafeEqual(a, b);
+};
 
 // Shop
 shopController.goHome = (req: Request, res: Response) => {
@@ -43,6 +52,13 @@ shopController.getSignup = (req: Request, res: Response) => {
 shopController.processSignup = async (req: AdminRequest, res: Response) => {
     try {
         console.log("processSignup")
+        // A secret code is required; without ADMIN_SIGNUP_CODE nobody can sign up
+        const signupCode = process.env.ADMIN_SIGNUP_CODE;
+        if (!signupCode)
+            throw new Errors(HttpCode.FORBIDDEN, Message.SIGNUP_DISABLED);
+        if (!isSameSecret(req.body.adminCode, signupCode))
+            throw new Errors(HttpCode.FORBIDDEN, Message.WRONG_SIGNUP_CODE);
+
         const file = req.file;
         if(!file) 
             throw new Errors(HttpCode.BAD_REQUEST, Message.SOMETHING_WENT_WRONG);
