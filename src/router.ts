@@ -1,18 +1,16 @@
  import express from "express";
 import memberController from "./controllers/member.controller";
-import uploader from "./libs/utils/uploader";
+import uploader, { apiUploadError } from "./libs/utils/uploader";
 import productController from "./controllers/product.controller";
-// import orderController from "./controllers/order.controller";
+import orderController from "./controllers/order.controller";
 const router = express.Router();
 
 // Member 
 // router.get("/member/restaurant", memberController.getRestaurant);
 router.post("/member/signup", memberController.signup); // API
 router.post("/member/login", memberController.login); // API
-router.post("/member/logout",
-    memberController.verifyAuth,
-    memberController.logout
-);
+// No verifyAuth: blocked or expired users must still be able to log out
+router.post("/member/logout", memberController.logout);
 // router.get(
 //     "/member/detail", 
 //     memberController.verifyAuth,
@@ -21,7 +19,7 @@ router.post("/member/logout",
 router.post(
     "/member/update",
     memberController.verifyAuth,
-    uploader("members").single("memberImage"),
+    uploader("member").single("memberImage"),
     memberController.updateMember
 );
 router.get("/member/top-users", memberController.getTopUsers);
@@ -50,4 +48,8 @@ router.post(
     memberController.verifyAuth,
     orderController.updateOrder
 );
+
+// Rejected uploads -> 400
+router.use(apiUploadError);
+
 export default router;      

@@ -18,7 +18,10 @@ const memberController: T = {};
 memberController.signup = async (req: Request, res: Response) => {
     try {
         console.log("signup")
-        const input: MemberInput = req.body;
+        // Copy only allowed fields: clients must not set points, status or type
+        const { memberNick, memberPhone, memberPassword, memberAddress, memberDesc } = req.body;
+        const input: MemberInput = { memberNick, memberPhone, memberPassword, memberAddress, memberDesc };
+        input.memberType = MemberType.USER;
         const result = await memberService.signup(input);
         const token = await authService.createToken(result);
 
@@ -84,7 +87,8 @@ memberController.logout = (req: ExtendedRequest, res: Response) => {
 memberController.updateMember = async(req: ExtendedRequest, res: Response) => {
     try {
         console.log("updateMember");
-        const input: MemberUpdateInput = req.body;
+        const { memberNick, memberPhone, memberAddress, memberDesc } = req.body;
+        const input = { memberNick, memberPhone, memberAddress, memberDesc } as MemberUpdateInput;
         if (req.file) input.memberImage = req.file.path.replace(/\\/, "/");
         const result = await memberService.updateMember(req.member, input);
 
@@ -115,8 +119,13 @@ memberController.getTopUsers = async (req: Request, res: Response ) => {
 memberController.verifyAuth = async (req: ExtendedRequest, res: Response, next: NextFunction) => {
     try{
         const token = req.cookies["accessToken"];
-        if(token) req.member = await authService.checkAuth(token);
-     
+        if(token) {
+            // Load the member from the database: blocked or deleted users are refused
+            const decoded = await authService.checkAuth(token);
+            const member = await memberService.getActiveMember(decoded._id);
+            if (member) req.member = member;
+        }
+
         if(!req.member) throw new Errors(HttpCode.UNAUTHORIZED, Message.NOT_AUTHENTICATED);
 
         next();
@@ -130,8 +139,13 @@ memberController.verifyAuth = async (req: ExtendedRequest, res: Response, next: 
 memberController.retrieveAuth = async  (req:ExtendedRequest, res: Response, next: NextFunction) => {
     try{
         const token = req.cookies["accessToken"];
-        if(token) req.member = await authService.checkAuth(token);
-        
+        if(token) {
+            // A non-active member is treated as a guest
+            const decoded = await authService.checkAuth(token);
+            const member = await memberService.getActiveMember(decoded._id);
+            if (member) req.member = member;
+        }
+
         next();
     } catch (err) {
         console.log("Error, retrieveAuth:", err);

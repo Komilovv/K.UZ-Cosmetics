@@ -3,61 +3,35 @@
 <link rel="stylesheet" type="text/css" href="/css/home.css" />
 
 <body>
-  <div class="home-container">
-    <% if(!locals.member) { %>
-    <div class="navigation-menu">
-      <ul class="nav justify-content-center">
-        <li class="nav-item" style="cursor: pointer">
-          <a class="nav-link active" href="/admin">Home</a>
-        </li>
-        <li class="nav-item" style="cursor: pointer">
-          <a class="nav-link" href="/admin/signup">Signup</a>
-        </li>
-        <li class="nav-item" style="cursor: pointer">
-          <a class="nav-link" href="/admin/login">Login</a>
-        </li>
-      </ul>
-    </div>
-    <% } else { %>
-    <div class="navigation-menu">
-      <ul class="nav justify-content-center">
-        <li class="nav-item" style="cursor: pointer">
-          <a class="nav-link active" href="/admin">Home</a>
-        </li>
-        <li class="nav-item" style="cursor: pointer">
-          <a class="nav-link " href="/admin/product/all">Products</a>
-        </li>
-        <li class="nav-item" style="cursor: pointer">
-          <a class="nav-link " href="/admin/user/all">Users</a>
-        </li>
-        <li
-          class="nav-item"
-          style="cursor: pointer"
-          onclick="return confirm('Do you want to logout?')"
-        >
-          <a class="nav-link" href="/admin/logout">Logout</a>
-        </li>
-      </ul>
-    </div>
-    <% } %>
+  <div class="admin-page home-container">
+    <%- include('includes/nav', { active: 'home' }) %>
 
-    <div class="brand-frame">
-      <span class="brand-small">WELCOME TO</span>
-      <span class="brand-name">K.UZ</span>
-      <span class="brand-sub">COSMETICS</span>
-      <p class="brand-desc">
-        Manage your beauty shop: add new products, keep your stock up to date
-        and look after your customers.
-      </p>
-      <% if(!locals.member) { %>
-      <a class="brand-btn" href="/admin/login">Login</a>
-      <% } else { %>
-      <a class="brand-btn" href="/admin/product/all">Go to products</a>
-      <% } %>
-    </div>
+    <main class="home-main">
+      <div class="home-text">
+        <span class="eyebrow">Welcome to</span>
+        <h1 class="home-title">K.UZ Cosmetics</h1>
+        <p class="home-desc">
+          Manage your beauty shop: add new products, keep your stock up to date
+          and look after your customers.
+        </p>
+        <div class="home-actions">
+          <% if(!locals.member) { %>
+          <a class="btn-pill btn-green" href="/admin/login">Login</a>
+          <a class="btn-pill btn-outline" href="/admin/signup">Signup</a>
+          <% } else { %>
+          <a class="btn-pill btn-green" href="/admin/product/all">Go to products</a>
+          <a class="btn-pill btn-outline" href="/admin/user/all">View users</a>
+          <% } %>
+        </div>
+      </div>
+
+      <div class="home-visual">
+        <img class="home-hero-img" src="/img/home.jpg" alt="K.UZ Cosmetics" />
+      </div>
+    </main>
   </div>
 
   <script type="text/javascript" src="/js/home.js"></script>
 </body>
 
-<%- include('includes/footer') %> 
+<%- include('includes/footer') %>

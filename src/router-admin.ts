@@ -1,6 +1,6 @@
 import express from "express";
 import shopController from "./controllers/shop.controller";
-import makeUploader from "./libs/utils/uploader";
+import makeUploader, { adminUploadError } from "./libs/utils/uploader";
 import productController from "./controllers/product.controller";
 
 const routerAdmin = express.Router();
@@ -21,31 +21,34 @@ routerAdmin.get("/check-me", shopController.checkAuthSession);
 
 routerAdmin.get(
     "/product/all", // API
-    shopController.checkAuthSession, // Auth
+    shopController.verifyShop, // Auth
     productController.getAllProducts
 );
 routerAdmin.post(
     "/product/create",
-    shopController.checkAuthSession, // Auth
+    shopController.verifyShop, // Auth
     makeUploader("products").array("productImages",6), // "productImages" is the field name of the file input in the form.
     productController.createNewProduct
 );
 routerAdmin.post(
     "/product/:id",
-    shopController.checkAuthSession, // Auth
+    shopController.verifyShop, // Auth
     productController.updateProduct
 );
 
 // User
 routerAdmin.get(
     "/user/all", 
-    shopController.checkAuthSession,
+    shopController.verifyShop,
     shopController.getUsers
 );
 routerAdmin.post(
     "/user/edit", 
-    shopController.checkAuthSession,
+    shopController.verifyShop,
     shopController.updateUser
 );
+
+// Rejected uploads -> readable message
+routerAdmin.use(adminUploadError);
 
 export default routerAdmin;

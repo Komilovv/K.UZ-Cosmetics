@@ -6,6 +6,11 @@ $(function () {
     const id = e.target.id;
     const memberStatus = $(`#${id}.member-status`).val();
 
+    // Recolor the status pill
+    $(this)
+      .removeClass("is-active is-block is-delete")
+      .addClass(`is-${memberStatus.toLowerCase()}`);
+
     axios
       .post("/admin/user/edit", { _id: id, memberStatus: memberStatus })
       .then((response) => {

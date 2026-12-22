@@ -3,102 +3,48 @@
 <link rel="stylesheet" type="text/css" href="/css/products.css" />
 
 <body>
-  <div class="products-container">
+  <div class="admin-page products-container">
+    <%- include('includes/nav', { active: 'products' }) %>
 
-    <div class="navigation-menu">
-      <ul class="nav justify-content-center">
-        <li class="nav-item" style="cursor: pointer">
-          <a class="nav-link " href="/admin">Home</a>
-        </li>
-        <li class="nav-item" style="cursor: pointer">
-          <a class="nav-link active" href="/admin/product/all">Products</a>
-        </li>
-        <li class="nav-item" style="cursor: pointer">
-          <a class="nav-link " href="/admin/user/all">Users</a>
-        </li>
-        <li
-          class="nav-item"
-          style="cursor: pointer"
-          onclick="return confirm('Do you want to logout?')"
-        >
-          <a class="nav-link" href="/admin/logout">Logout</a>
-        </li>
-      </ul>
-    </div>
+    <main class="admin-main">
+      <div class="page-head">
+        <div class="titles">
+          <span class="eyebrow">Inventory</span>
+          <h1 class="page-title">Products</h1>
+        </div>
+        <button class="btn-pill btn-green" id="process-btn">+ New product</button>
+      </div>
 
-    <div class="products-frame">
-      <div class="board">
-        <div class="products-table">
-          <span class="new-product-txt" style="margin-bottom: 30px">
-            PRODUCT LIST
-          </span>
-          <table class="table table-bordered table-hover">
-            <thead class="thead-light">
-              <tr class="thead-light">
-                <th scope="col">T/r</th>
-                <th scope="col">Product Name</th>
-                <th scope="col">Product Category</th>
-                <th scope="col">Product Price</th>
-                <th scope="col">Product Amount</th>
-                <th scope="col">Status</th>
-              </tr>
-            </thead>
-            <tbody style="background: white">
-              <!--  LOOP PRODUCTS: START  -->
-              <% products.map((value, index) => { %>
-              <tr>
-                <td><%= index + 1 %></td>
-                <td><%= value.productName %></td>
-                <td><%= value.productCategory.replace("_", " ") %></td>
-                <td><%= value.productPrice %></td>
-                <td><%= value.productLeftCount %></td>
-                <td>
-                  <select class="spec-select new-product-status" id="<%= value._id %>">
-                    <option value="ACTIVE" <%= value.productStatus === "ACTIVE" ? "selected" : "" %>>ACTIVE</option>
-                    <option value="PAUSED" <%= value.productStatus === "PAUSED" ? "selected" : "" %>>PAUSED</option>
-                    <option value="PROCESS" <%= value.productStatus === "PROCESS" ? "selected" : "" %>>PROCESS</option>
-                    <option value="DELETED" <%= value.productStatus === "DELETED" ? "selected" : "" %>>DELETED</option>
-                  </select>
-                </td>
-              </tr>
-              <% }) %>
-              <!--  LOOP PRODUCTS: END  -->
-            </tbody>
-          </table>
-          <div class="long-input" style="align-items: flex-end; margin-bottom: 25px">
-            <button class="btn btn-primary" id="process-btn">New Product</button>
-          </div>
+      <!-- NEW PRODUCT FORM (hidden until "New product" is clicked) -->
+      <form
+        action="/admin/product/create"
+        method="POST"
+        class="product-form card-soft"
+        enctype="multipart/form-data"
+      >
+        <div class="form-head">
+          <span class="eyebrow">Add to inventory</span>
+          <h2>New product detail</h2>
         </div>
 
-        <form
-          action="/admin/product/create"
-          method="POST"
-          class="product-form"
-          enctype="multipart/form-data"
-        >
-          <div class="long-input" style="align-items: center">
-            <span class="new-product-txt">NEW PRODUCT DETAIL</span>
-          </div>
-          <div class="long-input">
-            <label>Product Name</label>
-            <input type="text" placeholder="Name" name="productName" class="product-name" />
-          </div>
-          <input name="productStatus" value="PAUSED" class="product-status" hidden />
+        <label class="field">
+          Product name
+          <input type="text" placeholder="Name" name="productName" class="input-soft product-name" />
+        </label>
+        <input name="productStatus" value="ACTIVE" class="product-status" hidden />
 
-          <div class="half-input-frame">
-            <div class="half-input">
-              <label>Product Price</label>
-              <input type="number" min="0" step="any" placeholder="Price" name="productPrice" class="product-price" />
-            </div>
-            <div class="half-input">
-              <label>Product Amount</label>
-              <input type="number" min="0" placeholder="Counts" name="productLeftCount" class="product-left-count" />
-            </div>
-          </div>
-
-          <div class="long-input">
-            <label>Product Category</label>
-            <select class="product-category" name="productCategory">
+        <div class="form-row">
+          <label class="field">
+            Product price
+            <input type="number" min="0" step="any" placeholder="Price" name="productPrice" class="input-soft product-price" />
+          </label>
+          <label class="field">
+            Product amount
+            <input type="number" min="0" placeholder="Counts" name="productLeftCount" class="input-soft product-left-count" />
+          </label>
+          <label class="field">
+            Product category
+            <select class="input-soft product-category" name="productCategory">
               <option value="SKIN_CARE" selected>Skin care</option>
               <option value="MAKE_UP">Make up</option>
               <option value="HAIR">Hair</option>
@@ -106,78 +52,129 @@
               <option value="WOMEN">Women</option>
               <option value="MEN">Men</option>
             </select>
-          </div>
+          </label>
+        </div>
 
-          <div class="long-input">
-            <label>Product Description</label>
-            <textarea name="productDesc" class="product-desc"></textarea>
-          </div>
+        <label class="field">
+          Product description
+          <textarea name="productDesc" class="input-soft product-desc"></textarea>
+        </label>
 
-          <div class="img-frame">
-            <label>Product Images</label>
-            <div class="media-frame">
-              <div class="upload-img-box">
-                <img src="/img/upload.svg" id="image-section-1" />
-                <input
-                  type="file"
-                  name="productImages"
-                  class="image-one file-input"
-                  accept=".jpg,.jpeg,.png" required
-                  onchange="previewFileHandler(this, 1)"
-                />
-              </div>
-              <div class="upload-img-box">
-                <img src="/img/upload.svg" id="image-section-2" />
-                <input
-                  type="file"
-                  name="productImages"
-                  class="image-two file-input"
-                  accept=".jpg,.jpeg,.png"
-                  onchange="previewFileHandler(this, 2)"
-                />
-              </div>
-              <div class="upload-img-box">
-                <img src="/img/upload.svg" id="image-section-3" />
-                <input
-                  type="file"
-                  name="productImages"
-                  class="image-three file-input"
-                  accept=".jpg,.jpeg,.png"
-                  onchange="previewFileHandler(this, 3)"
-                />
-              </div>
-              <div class="upload-img-box">
-                <img src="/img/upload.svg" id="image-section-4" />
-                <input
-                  type="file"
-                  name="productImages"
-                  class="image-four file-input"
-                  accept=".jpg,.jpeg,.png"
-                  onchange="previewFileHandler(this, 4)"
-                />
-              </div>
-              <div class="upload-img-box">
-                <img src="/img/upload.svg" id="image-section-5" />
-                <input
-                  type="file"
-                  name="productImages"
-                  class="image-five file-input"
-                  accept=".jpg,.jpeg,.png"
-                  onchange="previewFileHandler(this, 5)"
-                />
-              </div>
+        <div class="img-frame">
+          <span class="field">Product images <span class="hint">(first is required, up to 5)</span></span>
+          <div class="media-frame">
+            <% for (let i = 1; i <= 5; i++) { %>
+            <% const imgClass = ["one", "two", "three", "four", "five"][i - 1]; %>
+            <div class="upload-img-box <%= i === 1 ? 'is-main' : '' %>">
+              <span class="upload-placeholder" aria-hidden="true">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"></path><path d="M7 9l5-5 5 5"></path><path d="M4 20h16"></path></svg>
+                <%= i === 1 ? "Main image" : "Optional" %>
+              </span>
+              <img id="image-section-<%= i %>" alt="Product image <%= i %> preview" />
+              <input
+                type="file"
+                name="productImages"
+                class="image-<%= imgClass %> file-input"
+                accept=".jpg,.jpeg,.png"
+                <%= i === 1 ? "required" : "" %>
+                onchange="previewFileHandler(this, <%= i %>)"
+              />
             </div>
+            <% } %>
           </div>
+        </div>
 
-          <div class="operation-buttons">
-            <button type="button" class="btn btn-danger" id="cancel-btn">Cancel</button>
-            <button type="submit" class="btn btn-primary" id="create-btn" onclick="return validateForm()">
-              Create
-            </button>
-          </div>
-        </form>
+        <div class="operation-buttons">
+          <button type="button" class="btn-pill btn-outline" id="cancel-btn">Cancel</button>
+          <button type="submit" class="btn-pill btn-green" id="create-btn" onclick="return validateForm()">
+            Create
+          </button>
+        </div>
+      </form>
+
+      <!-- PRODUCT LIST -->
+      <div class="card-soft table-card products-table">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th scope="col" style="width: 6%">No</th>
+              <th scope="col" style="width: 34%">Product</th>
+              <th scope="col" style="width: 16%">Category</th>
+              <th scope="col" style="width: 15%">Price</th>
+              <th scope="col" style="width: 13%">Amount</th>
+              <th scope="col" style="width: 16%">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (!products.length) { %>
+            <tr>
+              <td colspan="6">
+                <div class="empty-state">
+                  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7l-8-4-8 4 8 4 8-4z"></path><path d="M4 7v10l8 4 8-4V7"></path><path d="M12 11v10"></path></svg>
+                  No products yet. Click "New product" to add the first one.
+                </div>
+              </td>
+            </tr>
+            <% } %>
+
+            <!--  LOOP PRODUCTS: START  -->
+            <% products.map((value, index) => { %>
+            <tr>
+              <td class="cell-muted"><%= index + 1 %></td>
+              <td>
+                <div class="product-cell">
+                  <% if (value.productImages && value.productImages.length) { %>
+                  <img class="product-thumb" src="/<%= value.productImages[0] %>" alt="" />
+                  <% } else { %>
+                  <span class="product-thumb product-thumb-empty"><%= value.productName.charAt(0).toUpperCase() %></span>
+                  <% } %>
+                  <span class="product-name-text"><%= value.productName %></span>
+                </div>
+              </td>
+              <td class="cell-soft category-text"><%= value.productCategory.replace("_", " ").toLowerCase() %></td>
+              <td>
+                <input
+                  type="number"
+                  min="0"
+                  step="any"
+                  class="inline-edit price-edit"
+                  data-id="<%= value._id %>"
+                  data-field="productPrice"
+                  value="<%= value.productPrice %>"
+                  aria-label="Price of <%= value.productName %>"
+                />
+              </td>
+              <td>
+                <input
+                  type="number"
+                  min="0"
+                  step="1"
+                  class="inline-edit"
+                  data-id="<%= value._id %>"
+                  data-field="productLeftCount"
+                  value="<%= value.productLeftCount %>"
+                  aria-label="Amount of <%= value.productName %>"
+                />
+              </td>
+              <td>
+                <select
+                  class="status-pill is-<%= value.productStatus.toLowerCase() %> new-product-status"
+                  id="<%= value._id %>"
+                  aria-label="Status of <%= value.productName %>"
+                >
+                  <option value="ACTIVE" <%= value.productStatus === "ACTIVE" ? "selected" : "" %>>ACTIVE</option>
+                  <option value="PAUSED" <%= value.productStatus === "PAUSED" ? "selected" : "" %>>PAUSED</option>
+                  <option value="PROCESS" <%= value.productStatus === "PROCESS" ? "selected" : "" %>>PROCESS</option>
+                  <option value="DELETED" <%= value.productStatus === "DELETED" ? "selected" : "" %>>DELETED</option>
+                </select>
+              </td>
+            </tr>
+            <% }) %>
+            <!--  LOOP PRODUCTS: END  -->
+          </tbody>
+        </table>
       </div>
-    </div>
+    </main>
   </div>
 
   <script type="text/javascript" src="/js/products.js"></script>

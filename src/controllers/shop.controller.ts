@@ -4,9 +4,19 @@ import { AdminRequest, LoginInput, MemberInput, MemberUpdateInput } from "../lib
 import MemberService from "../service-models/Member.service";
 import { MemberType } from "../libs/enums/member.enum";
 import Errors, { HttpCode, Message } from "../libs/Errors";
+import crypto from "crypto";
+import fs from "fs";
 
 const shopController: T = {};
 const memberService = new MemberService();
+
+// Constant-time compare, so the code cannot be guessed by timing
+const isSameSecret = (input: any, secret: string): boolean => {
+    if (typeof input !== "string") return false;
+    const a = crypto.createHash("sha256").update(input).digest();
+    const b = crypto.createHash("sha256").update(secret).digest();
+    return crypto.timingSafeEqual(a, b);
+};
 
 // Shop
 shopController.goHome = (req: Request, res: Response) => {
@@ -43,11 +53,21 @@ shopController.getSignup = (req: Request, res: Response) => {
 shopController.processSignup = async (req: AdminRequest, res: Response) => {
     try {
         console.log("processSignup")
+        // A secret code is required; without ADMIN_SIGNUP_CODE nobody can sign up
+        const signupCode = process.env.ADMIN_SIGNUP_CODE;
+        if (!signupCode)
+            throw new Errors(HttpCode.FORBIDDEN, Message.SIGNUP_DISABLED);
+        if (!isSameSecret(req.body.adminCode, signupCode))
+            throw new Errors(HttpCode.FORBIDDEN, Message.WRONG_SIGNUP_CODE);
+
         const file = req.file;
         if(!file) 
             throw new Errors(HttpCode.BAD_REQUEST, Message.SOMETHING_WENT_WRONG);
         
-        const newMember: MemberInput = req.body;
+        // Copy only allowed fields: clients must not set points, status or type
+        const { memberNick, memberPhone, memberPassword } = req.body;
+        const newMember: MemberInput = { memberNick, memberPhone, memberPassword };
+        newMember.memberType = MemberType.SHOP;
         newMember.memberImage = file?.path.replace(/\\/g, "/");
         console.log(newMember.memberType)
         const result = await memberService.processSignup(newMember);
@@ -59,7 +79,15 @@ shopController.processSignup = async (req: AdminRequest, res: Response) => {
 
     } catch(err) {
         console.log("Error, processSignup:", err);
-        res.redirect("/admin"); // Change the err showing and direction
+        // Signup failed: do not keep the uploaded image
+        if (req.file) {
+            await fs.promises.unlink(req.file.path).catch((unlinkErr) => {
+                console.log("Error, processSignup unlink:", unlinkErr);
+            });
+        }
+        const code = err instanceof Errors ? err.code : Errors.standard.code;
+        const message = err instanceof Errors ? err.message : Message.SOMETHING_WENT_WRONG;
+        res.status(code).render("signup", { message: message });
     }
 }
 
@@ -76,7 +104,9 @@ shopController.processLogin = async (req: AdminRequest, res: Response) => {
 
     } catch(err) {
         console.log("Error, processLogin:", err);
-        res.send(`<script> alert("${err}"); window.location.replace("/admin/login") </script>`);
+        const code = err instanceof Errors ? err.code : Errors.standard.code;
+        const message = err instanceof Errors ? err.message : Message.SOMETHING_WENT_WRONG;
+        res.status(code).render("login", { message: message });
     }
 }
 
@@ -92,25 +122,35 @@ shopController.logout = async (req: AdminRequest, res: Response) => {
     }
 }
 
-shopController.checkAuthSession = async (req: AdminRequest, res: Response, next: NextFunction) => {
+shopController.checkAuthSession = async (req: AdminRequest, res: Response) => {
     try {
         console.log("checkAuthSession");
-        if (req.session?.member) {
-            req.member = req.session.member;
-            next();
-        } else {
-            res.send(`<script> alert("${Message.NOT_AUTHENTICATED}") </script>`);
-        }
+        if (req.session?.member)
+            res.render("login", { message: `Logged in as: ${req.session.member.memberNick}` });
+        else res.render("login", { message: Message.NOT_AUTHENTICATED });
     } catch(err) {
         console.log(err);
         res.send(err);
     }
 }
 
-// shopController.verifyShop = (req: AdminRequest, res: Response, next: NextFunction) => {
-//     if (req.session?.member) return next();
-//     res.send(`<script> alert("${Message.NOT_AUTHENTICATED}"); window.location.replace("/admin/login") </script>`);
-// };
+shopController.verifyShop = async (req: AdminRequest, res: Response, next: NextFunction) => {
+    try {
+        // Check type and status in the database on every request
+        const sessionMember = req.session?.member;
+        const member = sessionMember
+            ? await memberService.getActiveMember(sessionMember._id, MemberType.SHOP)
+            : null;
+
+        if (member) {
+            req.member = member;
+            return next();
+        }
+    } catch (err) {
+        console.log("Error, verifyShop:", err);
+    }
+    res.send(`<script> alert("${Message.NOT_AUTHENTICATED}"); window.location.replace("/admin/login") </script>`);
+};
 
 // User
 

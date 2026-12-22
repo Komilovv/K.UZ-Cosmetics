@@ -19,13 +19,15 @@ class ProductService {
 
     // SPA
     public async getProducts(inquiry: ProductInquiry): Promise<Product[]> {
-        const match: T = {productStatus: ProductStatus.PROCESS};
+        const match: T = {productStatus: ProductStatus.ACTIVE};
         
         if (inquiry.productCategory) {
             match.productCategory = inquiry.productCategory;
         }
         if (inquiry.search) {
-            match.productName = { $regex: new RegExp(inquiry.search, "i")};
+            // Max 100 characters, and regex characters are matched literally
+            const search = inquiry.search.slice(0, 100).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            match.productName = { $regex: new RegExp(search, "i")};
         }
 
         const sort: T = 
@@ -51,7 +53,7 @@ class ProductService {
             const productId = shapeIntoMongooseObjectId(id);
 
             let result = await this.productSchema
-              .findOne({_id: productId, productStatus: ProductStatus.PROCESS})
+              .findOne({_id: productId, productStatus: ProductStatus.ACTIVE})
               .exec();
 
             if (!result) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
@@ -104,7 +106,23 @@ class ProductService {
 
     public async updateChosenProduct(id: string | string[], input: ProductUpdateInput): Promise<Product> {
         id = shapeIntoMongooseObjectId(id);
-        const result = await this.productSchema.findByIdAndUpdate({ _id: id }, input, { new: true }).exec();
+        // Allow-list: views, images and other fields cannot be set here
+        const allowed = [
+            "productStatus",
+            "productCategory",
+            "productName",
+            "productPrice",
+            "productLeftCount",
+            "productDesc",
+        ] as const;
+        const update: T = {};
+        for (const key of allowed) {
+            if (input[key] !== undefined) update[key] = input[key];
+        }
+
+        const result = await this.productSchema
+            .findByIdAndUpdate({ _id: id }, update, { new: true, runValidators: true })
+            .exec();
         if (!result) {
             throw new Errors(HttpCode.NOT_MODIFIED, Message.UPDATE_FAILED);
         }
