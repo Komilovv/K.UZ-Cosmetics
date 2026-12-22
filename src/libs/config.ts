@@ -11,3 +11,8 @@ export const shapeIntoMongooseObjectId = (target: any) => {
 export const isFilledString = (value: any): boolean => {
     return typeof value === "string" && value.trim() !== "";
 };
+
+// true only for a string that is a valid 24-character hex ObjectId
+export const isObjectIdString = (value: any): boolean => {
+    return typeof value === "string" && /^[0-9a-fA-F]{24}$/.test(value);
+};

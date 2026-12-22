@@ -1,4 +1,4 @@
-import { shapeIntoMongooseObjectId } from "../libs/config";
+import { isObjectIdString, shapeIntoMongooseObjectId } from "../libs/config";
 import { OrderStatus } from "../libs/enums/order.enum";
 import Errors, { HttpCode, Message } from "../libs/Errors";
 import { Member } from "../libs/types/member";
@@ -55,6 +55,9 @@ class OrderService {
 
         return await Promise.all(input.map(async (item: OrderItemInput) => {
             if (!Number.isInteger(item.itemQuantity) || item.itemQuantity < 1)
+                throw new Errors(HttpCode.BAD_REQUEST, Message.CREATE_FAILED);
+            // Only a real ObjectId string, never an object like {$ne: null}
+            if (!isObjectIdString(item.productId))
                 throw new Errors(HttpCode.BAD_REQUEST, Message.CREATE_FAILED);
 
             const productId = shapeIntoMongooseObjectId(item.productId);
@@ -146,6 +149,10 @@ class OrderService {
     }
 
     public async updateOrder(member: Member, input: OrderUpdateInput): Promise<Order> {
+        // Only a real ObjectId string, never an object like {$ne: null}
+        if (!isObjectIdString(input.orderId))
+            throw new Errors(HttpCode.BAD_REQUEST, Message.UPDATE_FAILED);
+
         const memberId = shapeIntoMongooseObjectId(member._id),
             orderId = shapeIntoMongooseObjectId(input.orderId),
             orderStatus = input.orderStatus;
@@ -171,13 +178,14 @@ class OrderService {
 
         if(orderStatus === OrderStatus.PROCESS) {
             // Only the request that won the status change takes stock
+            // Use the id of the order we actually changed, not the request value
             try {
-                await this.takeStock(orderId);
+                await this.takeStock(result._id);
             } catch (err) {
                 // Stock is short: put the order back to PAUSE
                 await this.orderSchema
                     .updateOne(
-                        { _id: orderId, orderStatus: OrderStatus.PROCESS },
+                        { _id: result._id, orderStatus: OrderStatus.PROCESS },
                         { orderStatus: OrderStatus.PAUSE }
                     ).exec();
                 throw err instanceof Errors
