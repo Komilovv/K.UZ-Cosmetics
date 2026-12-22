@@ -19,6 +19,10 @@
         </p>
       </div>
 
+      <% if (locals.message) { %>
+      <p class="auth-message"><%= message %></p>
+      <% } %>
+
       <label class="field">
         Shop name *
         <input

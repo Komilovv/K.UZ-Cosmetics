@@ -77,7 +77,9 @@ shopController.processLogin = async (req: AdminRequest, res: Response) => {
 
     } catch(err) {
         console.log("Error, processLogin:", err);
-        res.send(`<script> alert("${err}"); window.location.replace("/admin/login") </script>`);
+        const code = err instanceof Errors ? err.code : Errors.standard.code;
+        const message = err instanceof Errors ? err.message : Message.SOMETHING_WENT_WRONG;
+        res.status(code).render("login", { message: message });
     }
 }
 
@@ -97,8 +99,8 @@ shopController.checkAuthSession = async (req: AdminRequest, res: Response) => {
     try {
         console.log("checkAuthSession");
         if (req.session?.member)
-            res.send(`<script> alert("${req.session.member.memberNick}") </script>`);
-        else res.send(`<script> alert("${Message.NOT_AUTHENTICATED}") </script>`);
+            res.render("login", { message: `Logged in as: ${req.session.member.memberNick}` });
+        else res.render("login", { message: Message.NOT_AUTHENTICATED });
     } catch(err) {
         console.log(err);
         res.send(err);
