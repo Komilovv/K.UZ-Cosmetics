@@ -77,12 +77,16 @@ class MemberService {
         return result; 
     }
 
-    public async getTopUsers (): Promise<Member[]> {
+    public async getTopUsers (): Promise<Pick<Member, "_id" | "memberNick" | "memberImage" | "memberPoints">[]> {
         const result = await this.memberSchema
-            .find({
-                memberStatus: MemberStatus.ACTIVE,
-                memberPoints: {$gte: 1},
-            })
+            .find(
+                {
+                    memberStatus: MemberStatus.ACTIVE,
+                    memberPoints: {$gte: 1},
+                },
+                // Public list: only what the page needs
+                { memberNick: 1, memberImage: 1, memberPoints: 1 }
+            )
             .sort({ memberPoints: -1 })
             .limit(4)
             .exec();
