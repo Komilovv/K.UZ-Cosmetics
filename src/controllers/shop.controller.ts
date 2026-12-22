@@ -5,6 +5,7 @@ import MemberService from "../service-models/Member.service";
 import { MemberType } from "../libs/enums/member.enum";
 import Errors, { HttpCode, Message } from "../libs/Errors";
 import crypto from "crypto";
+import fs from "fs";
 
 const shopController: T = {};
 const memberService = new MemberService();
@@ -78,6 +79,12 @@ shopController.processSignup = async (req: AdminRequest, res: Response) => {
 
     } catch(err) {
         console.log("Error, processSignup:", err);
+        // Signup failed: do not keep the uploaded image
+        if (req.file) {
+            await fs.promises.unlink(req.file.path).catch((unlinkErr) => {
+                console.log("Error, processSignup unlink:", unlinkErr);
+            });
+        }
         const code = err instanceof Errors ? err.code : Errors.standard.code;
         const message = err instanceof Errors ? err.message : Message.SOMETHING_WENT_WRONG;
         res.status(code).render("signup", { message: message });
