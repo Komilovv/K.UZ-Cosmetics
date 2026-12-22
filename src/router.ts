@@ -9,10 +9,8 @@ const router = express.Router();
 // router.get("/member/restaurant", memberController.getRestaurant);
 router.post("/member/signup", memberController.signup); // API
 router.post("/member/login", memberController.login); // API
-router.post("/member/logout",
-    memberController.verifyAuth,
-    memberController.logout
-);
+// No verifyAuth: blocked or expired users must still be able to log out
+router.post("/member/logout", memberController.logout);
 // router.get(
 //     "/member/detail", 
 //     memberController.verifyAuth,

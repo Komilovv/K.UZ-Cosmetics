@@ -111,13 +111,22 @@ shopController.checkAuthSession = async (req: AdminRequest, res: Response) => {
     }
 }
 
-shopController.verifyShop = (req: AdminRequest, res: Response, next: NextFunction) => {
-    if (req.session?.member?.memberType === MemberType.SHOP) {
-        req.member = req.session.member;
-        next();
-    } else {
-        res.send(`<script> alert("${Message.NOT_AUTHENTICATED}"); window.location.replace("/admin/login") </script>`);
+shopController.verifyShop = async (req: AdminRequest, res: Response, next: NextFunction) => {
+    try {
+        // Check type and status in the database on every request
+        const sessionMember = req.session?.member;
+        const member = sessionMember
+            ? await memberService.getActiveMember(sessionMember._id, MemberType.SHOP)
+            : null;
+
+        if (member) {
+            req.member = member;
+            return next();
+        }
+    } catch (err) {
+        console.log("Error, verifyShop:", err);
     }
+    res.send(`<script> alert("${Message.NOT_AUTHENTICATED}"); window.location.replace("/admin/login") </script>`);
 };
 
 // User

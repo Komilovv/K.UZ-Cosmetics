@@ -4,6 +4,7 @@ import Errors, { HttpCode, Message } from "../libs/Errors";
 import { LoginInput, Member, MemberInput, MemberUpdateInput } from "../libs/types/member";
 import MemberSchema from "../schema-models/Member.schema";
 import * as bcrypt from "bcryptjs";
+import { T } from "../libs/types/common";
 
 class MemberService {
     private readonly memberSchema;
@@ -98,6 +99,17 @@ class MemberService {
         return result;
     }
 
+    // Fresh member from the database, only if ACTIVE (and of the given type)
+    public async getActiveMember(memberId: any, memberType?: MemberType): Promise<Member | null> {
+        const match: T = {
+            _id: shapeIntoMongooseObjectId(memberId),
+            memberStatus: MemberStatus.ACTIVE,
+        };
+        if (memberType) match.memberType = memberType;
+
+        return await this.memberSchema.findOne(match).lean<Member>().exec();
+    }
+
     public async addUserPoint(member: Member, point: number): Promise<Member> {
         const memberId = shapeIntoMongooseObjectId(member._id);
         return await this.memberSchema
@@ -137,16 +149,19 @@ class MemberService {
         this.checkLoginInput(input);
         const member = await this.memberSchema
             .findOne(
-                {memberNick: input.memberNick},
-                {memberNick: 1, memberPassword: 1})
+                {memberNick: input.memberNick, memberType: MemberType.SHOP},
+                {memberNick: 1, memberPassword: 1, memberStatus: 1})
             .exec();
 
         if(!member) throw new Errors(HttpCode.NOT_FOUND, Message.NO_MEMBER_NICK);
         const isMatch = await bcrypt.compare(input.memberPassword, member.memberPassword);
-        
+
         if(!isMatch) {
             throw new Errors(HttpCode.UNAUTHORIZED, Message.WRONG_PASSWORD);
         }
+        // Only an ACTIVE shop may enter the admin panel
+        if (member.memberStatus !== MemberStatus.ACTIVE)
+            throw new Errors(HttpCode.FORBIDDEN, Message.BLOCKED_USER);
         const result = await this.memberSchema.findById(member._id).exec();
 
         if (!result) throw new Errors(HttpCode.NOT_FOUND, Message.NO_MEMBER_NICK);

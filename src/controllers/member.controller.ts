@@ -119,8 +119,13 @@ memberController.getTopUsers = async (req: Request, res: Response ) => {
 memberController.verifyAuth = async (req: ExtendedRequest, res: Response, next: NextFunction) => {
     try{
         const token = req.cookies["accessToken"];
-        if(token) req.member = await authService.checkAuth(token);
-     
+        if(token) {
+            // Load the member from the database: blocked or deleted users are refused
+            const decoded = await authService.checkAuth(token);
+            const member = await memberService.getActiveMember(decoded._id);
+            if (member) req.member = member;
+        }
+
         if(!req.member) throw new Errors(HttpCode.UNAUTHORIZED, Message.NOT_AUTHENTICATED);
 
         next();
@@ -134,8 +139,13 @@ memberController.verifyAuth = async (req: ExtendedRequest, res: Response, next: 
 memberController.retrieveAuth = async  (req:ExtendedRequest, res: Response, next: NextFunction) => {
     try{
         const token = req.cookies["accessToken"];
-        if(token) req.member = await authService.checkAuth(token);
-        
+        if(token) {
+            // A non-active member is treated as a guest
+            const decoded = await authService.checkAuth(token);
+            const member = await memberService.getActiveMember(decoded._id);
+            if (member) req.member = member;
+        }
+
         next();
     } catch (err) {
         console.log("Error, retrieveAuth:", err);
